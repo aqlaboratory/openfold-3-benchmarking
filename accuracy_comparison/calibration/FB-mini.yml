@@ -1,0 +1,69 @@
+# Frozen calibration for FB-mini, checkpoint of3-ob-2025-06-30-174k, seeds 0-4, 5 samples,
+# OpenStructure 2.12. Derived from two harmless changes run with the baseline's seeds
+# (triangle kernels off; one activation in bf16). Do not edit after looking at a
+# candidate's results; make a new file for a new benchmark set, checkpoint or setup.
+source: fbmini_sensitivity
+created: '2026-11-27'
+factor: 2.0
+candidates:
+- triton_off
+- bug_bf16
+note: ratio_threshold and success_margin = factor x the largest shift caused by the
+  listed harmless changes (same seeds as the baseline), with minimums. equivalence_margin
+  = the largest change in the primary metric that counts as no change; fixed in advance,
+  not derived from data. Do not edit after looking at a candidate's results.
+categories:
+  interface_antibody_antigen:
+    observed_ratio: 0.0175
+    ratio_threshold: 0.25
+    equivalence_margin: 0.05
+    observed_success_change: 0.01
+    success_margin: 0.05
+  interface_protein_dna:
+    observed_ratio: 0.0064
+    ratio_threshold: 0.25
+    equivalence_margin: 0.05
+    observed_success_change: 0.0
+    success_margin: 0.05
+  interface_protein_ligand:
+    observed_ratio: 0.0137
+    ratio_threshold: 0.25
+    equivalence_margin: 0.05
+    observed_success_change: 0.0
+    success_margin: 0.05
+  interface_protein_peptide:
+    observed_ratio: 0.0277
+    ratio_threshold: 0.25
+    equivalence_margin: 0.05
+    observed_success_change: 0.0
+    success_margin: 0.05
+  interface_protein_protein:
+    observed_ratio: 0.0782
+    ratio_threshold: 0.25
+    equivalence_margin: 0.05
+    observed_success_change: 0.01
+    success_margin: 0.05
+  interface_protein_rna:
+    observed_ratio: 0.0022
+    ratio_threshold: 0.25
+    equivalence_margin: 0.05
+    observed_success_change: 0.01
+    success_margin: 0.05
+  monomer_dna:
+    observed_ratio: 0.0441
+    ratio_threshold: 0.25
+    equivalence_margin: 0.02
+    observed_success_change: 0.0
+    success_margin: 0.05
+  monomer_protein:
+    observed_ratio: 0.008
+    ratio_threshold: 0.25
+    equivalence_margin: 0.02
+    observed_success_change: 0.0
+    success_margin: 0.05
+  monomer_rna:
+    observed_ratio: 0.1667
+    ratio_threshold: 0.3333
+    equivalence_margin: 0.02
+    observed_success_change: 0.0
+    success_margin: 0.05
