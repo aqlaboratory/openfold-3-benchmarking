@@ -39,6 +39,12 @@ class OstRunnerSettings(BaseModel):
     log_dir: Path | None = None
     ost_binary: str = "ost"
     use_bioassembly: bool = False
+    # Newer OST versions reject mmCIF files without SEQRES (e.g. OF3 model
+    # outputs) unless run in fault-tolerant mode.
+    fault_tolerant: bool = False
+    # Also compute superposition-based scores (RMSD, GDT-TS, GDT-HA) in
+    # protein_protein mode.
+    rigid_scores: bool = False
 
 
 class OstPLRunnerSettings(OstRunnerSettings):
@@ -47,6 +53,9 @@ class OstPLRunnerSettings(OstRunnerSettings):
     lddt_pli: bool = True
     rmsd: bool = True
     use_amc: bool = True
+    # Flag that adds model contacts to LDDT-PLI. OST 2.8 uses --lddt-pli-amc;
+    # newer versions call it --lddt-pli-add-mdl-contacts.
+    amc_flag: str = "--lddt-pli-amc"
 
 
 class OstRunnerInput(BaseModel):
@@ -230,6 +239,8 @@ def ost_compare_protein_protein_complex(
     input_paths: list[Path, Path, Path],
     use_bioassembly: bool = False,
     ost_binary: str = "ost",
+    fault_tolerant: bool = False,
+    rigid_scores: bool = False,
 ):
     _sleep_random()
     pred_path, ref_path, output_path = input_paths
@@ -261,6 +272,10 @@ def ost_compare_protein_protein_complex(
 
     if use_bioassembly:
         cmd.extend(["-rb", "1"])
+    if fault_tolerant:
+        cmd.append("--fault-tolerant")
+    if rigid_scores:
+        cmd.append("--rigid-scores")
     try:
         os.environ["OPENBLAS_NUM_THREADS"] = "1"
         os.environ["MKL_NUM_THREADS"] = "1"
@@ -308,6 +323,8 @@ def ost_compare_protein_ligand_complex(
     use_amc: bool = True,
     use_bioassembly: bool = False,
     ost_binary: str = "ost",
+    fault_tolerant: bool = False,
+    amc_flag: str = "--lddt-pli-amc",
 ) -> tuple[str, bool]:
     # Unpack input paths
     _sleep_random()
@@ -336,11 +353,13 @@ def ost_compare_protein_ligand_complex(
     if lddt_pli:
         cmd.append("--lddt-pli")
         if use_amc:
-            cmd.append("--lddt-pli-amc")
+            cmd.append(amc_flag)
     if use_bioassembly:
         cmd.extend(["-rb", "1"])
     if rmsd:
         cmd.append("--rmsd")
+    if fault_tolerant:
+        cmd.append("--fault-tolerant")
 
     # Run with Popen instead of subprocess.run for better resource control
     try:
