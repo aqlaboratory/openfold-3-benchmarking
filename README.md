@@ -59,6 +59,11 @@ We have three evaluations protocols:
 - A custom evaluation script(`script/evaluate_abag.py`) for AbAg structures
 - DockQv2 as modified by the FoldBench authors for protein-nucleic acids
 
+Optional settings for `run_ost.py` configs (all off by default, so existing configs behave as before):
+- `fault_tolerant: true` - needed with OST 2.9 and newer, which reject mmCIF files without SEQRES (such as OF3 model outputs) otherwise.
+- `amc_flag: --lddt-pli-add-mdl-contacts` - the name of the "add model contacts" LDDT-PLI flag in newer OST versions (OST 2.8: `--lddt-pli-amc`, the default).
+- `rigid_scores: true` - protein_protein mode also computes RMSD, GDT-TS and GDT-HA; `collate_ppi.py` keeps them as `rmsd`, `oligo_gdtts` and `oligo_gdtha`.
+
 
 
 Here are some example evaluation calls 

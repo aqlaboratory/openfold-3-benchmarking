@@ -141,6 +141,11 @@ for ost_result_json in tqdm(result_files, total=len(result_files)):
         + single_keys
     ]
 
+    # Superposition-based scores, present when OST ran with --rigid-scores.
+    for key in ("rmsd", "oligo_gdtts", "oligo_gdtha"):
+        if key in ost_data:
+            metric_df[key] = ost_data[key]
+
     if not args.no_confidence:
         ## oracle results would basically all be empty here:
         metric_df["ranking_score"] = confidence_data["sample_ranking_score"]
