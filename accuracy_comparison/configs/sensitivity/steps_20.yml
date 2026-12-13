@@ -1,0 +1,10 @@
+# Sensitivity testing (expected to reduce accuracy): 20 diffusion steps instead of 200.
+name: steps_20
+git_ref: 24a78713a4d94effdbad300df3abba8db3cd09f2
+runner_overrides:
+  model_update:
+    custom:
+      architecture:
+        shared:
+          diffusion:
+            no_full_rollout_steps: 20

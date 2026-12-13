@@ -132,3 +132,7 @@ python scripts/collate_DockQ.py \
 
 ```
 
+
+## Comparing two OpenFold3 versions
+
+`accuracy_comparison/` contains a tool that runs the same benchmark inputs with two versions of OpenFold3 (for example before and after an optimization), scores both with the scripts above, and reports per category whether accuracy changed beyond normal variation. See `accuracy_comparison/README.md`.
