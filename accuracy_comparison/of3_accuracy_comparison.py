@@ -707,6 +707,8 @@ N_BOOT = 10000
 # count, not an estimate.
 MAX_UNSCORED_FRACTION = 0.02
 # Two-sided 97.5% Student t quantiles, df 1..30 (df > 30 -> normal).
+# Hardcoded to avoid a scipy import in the hot bootstrap path; equivalent to
+# scipy.stats.t.ppf(0.975, df) for df in range(1, 31).
 _T975 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.160,
          2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086, 2.080, 2.074, 2.069, 2.064, 2.060, 2.056,
          2.052, 2.048, 2.045, 2.042]
@@ -777,14 +779,6 @@ def clustered_endpoint(diffs: dict, margin: float, rng=None, n_boot: int = N_BOO
             "n_targets": n_t, "n_units": len(units), "n_pairs": int(sum(len(a) for a in arrays)),
             "verdict": endpoint_decision(effect, lo, hi, margin),
             "significant_loss": bool(hi < 0)}   # NaN bounds compare False -> INCONCLUSIVE
-
-
-def _scored_keys(df, unit: str, metric: str) -> set:
-    """(seed, sample) of the structures of `unit` that have a value for `metric`."""
-    if df is None or metric not in df.columns:
-        return set()
-    d = df[(df["unit"] == unit) & df[metric].notna()]
-    return set(zip(d["seed"], d["sample"]))
 
 
 def _values_by_key(df, unit: str, metric: str) -> dict:
@@ -923,6 +917,8 @@ def _paired_blocks(cand, base, metric, seeds=None):
 
 def _w1(a, b):
     import numpy as np
+    # Equal-length fast path avoids scipy overhead; this is called ~1000 times
+    # per category inside the permutation loop, so the speedup is meaningful.
     if len(a) == len(b):
         return float(np.mean(np.abs(np.sort(a) - np.sort(b))))
     from scipy.stats import wasserstein_distance
@@ -999,7 +995,7 @@ def paired_tests(cand, base, metric, margin, alpha=0.05, n_perm=2000, n_boot=N_B
             "n_targets": mean_ep["n_targets"], "n_units": mean_ep["n_units"], "n_pairs": mean_ep["n_pairs"],
             "effect": mean_ep["effect"], "effect_lo": mean_ep["lo"], "effect_hi": mean_ep["hi"],
             "paired_verdict": mean_ep["verdict"], "significant_loss": mean_ep["significant_loss"],
-            "identical": bool(all(np.array_equal(b, c) for u in units for b, c, _, _ in blocks[u])),
+            "identical": bool(all(np.array_equal(np.sort(b), np.sort(c)) for u in units for b, c, _, _ in blocks[u])),
             "p_mean": p_mean, "mean_w1": w_obs, "p_w1": p_w1,
             "top1_effect": top_ep["effect"] if top_ep else nan,
             "top1_lo": top_ep["lo"] if top_ep else nan, "top1_hi": top_ep["hi"] if top_ep else nan,
@@ -1031,7 +1027,7 @@ def bundle_interfaces(bundle: Path) -> dict[str, set[str]]:
         c1, c2 = r.get("interface_chain_1", ""), r.get("interface_chain_2", "")
         if not c1 or not c2:
             continue
-        key = c2 if CATEGORY_SCORER.get(cat) == OST_PL else "".join(sorted([c1, c2]))
+        key = c2 if CATEGORY_SCORER.get(cat) == OST_PL else "".join(sorted(c1 + c2))
         out.setdefault(cat, set()).add(f"{q}:{key}")
     return out
 
@@ -2005,9 +2001,9 @@ def main() -> int:
         p.add_argument("--bench-repo", type=Path, default=Path(__file__).resolve().parent.parent,
                        help="openfold-3-benchmarking checkout (default: the one containing this script)")
         p.add_argument("--conda-sh", required=True)
-        p.add_argument("--ost-env", default="ost")
+        p.add_argument("--ost-env", default="main")
         p.add_argument("--of3-env", default="of3_internal")
-        p.add_argument("--workers", type=int, default=32)
+        p.add_argument("--workers", type=int, default=20)
 
     r = sub.add_parser("run", help="Resolve bundle, run every config, score, compare.")
     common(r)

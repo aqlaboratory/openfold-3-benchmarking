@@ -314,6 +314,12 @@ provide graded damage without code changes: fewer trunk recycles
 (`configs/sensitivity/recycles_*.yml`) and fewer diffusion steps
 (`configs/sensitivity/steps_*.yml`).
 
+> **Note:** The sensitivity configs in `configs/sensitivity/` are examples
+> that pin a specific `git_ref`. Before use, update `git_ref` in each
+> sensitivity config to match the same commit as your baseline (or pin your
+> baseline to the same commit), so the only difference measured is the
+> runner setting, not any code change between commits.
+
 ```bash
 python3 of3_accuracy_comparison.py run ... --reuse-existing \
   --baseline configs/baseline.yml --candidate configs/harmless_bf16.yml \

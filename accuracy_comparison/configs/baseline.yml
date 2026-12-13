@@ -1,3 +1,6 @@
 # Baseline: the code your change starts from.
+# git_ref accepts any git ref: a branch name, tag, or SHA.
+# Using origin/main (rather than the local branch name) ensures the baseline is
+# always current upstream; update <remote> if your remote is not named "origin".
 name: baseline
-git_ref: main
+git_ref: origin/main
