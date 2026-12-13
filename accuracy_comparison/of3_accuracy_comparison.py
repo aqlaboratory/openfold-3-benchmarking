@@ -165,6 +165,42 @@ def run(cmd: list[str], cwd: Path | None = None) -> int:
     return subprocess.run(cmd, cwd=cwd).returncode
 
 
+def preflight_check(args, cfgs: list) -> None:
+    """
+    Verify that --conda-sh exists and every conda environment that will be
+    used (ost and all of3 envs) can be activated, before any checkouts or
+    jobs are started.  Raises SystemExit on the first problem found.
+    """
+    conda_sh = Path(args.conda_sh)
+    if not conda_sh.exists():
+        raise SystemExit(f"[preflight] --conda-sh not found: {conda_sh}")
+
+    # Collect (label, env_name) pairs — deduplicated but preserving both roles.
+    envs: dict[str, str] = {"ost": args.ost_env}
+    for cfg in cfgs:
+        env = cfg.get("conda_env") or args.of3_env
+        envs.setdefault(f"of3 (config '{cfg['name']}')", env)
+
+    failed = []
+    for label, env in envs.items():
+        rc = subprocess.run(
+            conda_cmd(args.conda_sh, env, "python --version"),
+            capture_output=True,
+        ).returncode
+        status = "OK" if rc == 0 else f"FAILED (rc={rc})"
+        print(f"[preflight] {label} env '{env}': {status}", flush=True)
+        if rc != 0:
+            failed.append(f"  {label} env '{env}'")
+
+    if failed:
+        raise SystemExit(
+            "[preflight] The following conda environments could not be activated:\n"
+            + "\n".join(failed)
+            + "\nFix or create them (see accuracy_comparison/setup_ost_env.sh for the ost env) "
+            "before running."
+        )
+
+
 # ---------------------------------------------------------------------------
 # Bundle resolution
 # ---------------------------------------------------------------------------
@@ -481,6 +517,26 @@ def run_all_locally(jobs: dict[str, Path], gpus: list[str]) -> dict[str, int]:
         if running:
             time.sleep(10)
     return results
+
+
+def _print_job_log_tail(job_script: Path, n: int = 30) -> None:
+    """Print the last n lines of the log file for a failed job."""
+    # Local runs write job.local.out in the same directory as the script.
+    # Slurm runs write job[.tag].{slurm_id}.out in the config_dir (which is
+    # either script.parent for non-sharded jobs, or script.parent.parent.parent
+    # for sharded ones).  Search both locations so either launcher is covered.
+    search_dirs = {job_script.parent, job_script.parent.parent.parent}
+    for d in search_dirs:
+        logs = sorted(d.glob("job*.out"), key=lambda f: f.stat().st_mtime, reverse=True)
+        if logs:
+            log = logs[0]
+            lines = log.read_text(errors="ignore").splitlines()
+            tail = lines[-n:]
+            print(f"  --- last {len(tail)} lines of {log} ---", flush=True)
+            for line in tail:
+                print(f"  {line}", flush=True)
+            return
+    print(f"  (no job log found in {job_script.parent})", flush=True)
 
 
 def run_jobs(jobs: dict[str, Path], args) -> dict[str, int]:
@@ -2107,6 +2163,7 @@ def main() -> int:
         names = [a["name"] for a in cfgs]
         if len(set(names)) != len(names):
             raise SystemExit("Config names must be unique.")
+        preflight_check(args, cfgs)
         if args.reuse_existing:
             done = [a for a in cfgs if any((args.out_dir / "configs" / a["name"] / "collated").glob("*.csv"))
                     and not (args.out_dir / "configs" / a["name"] / "shards").exists()]
@@ -2141,8 +2198,10 @@ def main() -> int:
                 print(f"[run] WARNING: collating '{a['name']}' returned {rc}")
         bad = {k: v for k, v in results.items() if v != 0}
         if bad:
-            print(f"[run] WARNING: configs with a non-zero job exit: {bad} (see configs/<name>/job.*.out); "
-                  "comparing whatever was scored.")
+            for name, rc in sorted(bad.items()):
+                print(f"[run] FAILED: job '{name}' exited {rc}", flush=True)
+                _print_job_log_tail(jobs[name])
+            print(f"[run] WARNING: {len(bad)} job(s) failed; comparing whatever was scored.", flush=True)
 
     overall = analyze(args)
     return 1 if (args.strict and not overall) else 0
