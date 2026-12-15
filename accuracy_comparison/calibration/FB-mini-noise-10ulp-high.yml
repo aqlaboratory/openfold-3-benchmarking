@@ -1,0 +1,65 @@
+# FB-mini, checkpoint of3-ob-2025-06-30-174k, seeds 0-4, 5 samples,
+# OpenStructure 2.12 with unrounded scores, OF3 6c5a8574,
+# fp32 matmul precision "high" (run_openfold predict default) on MI355X (gfx950).
+# Derived from one harmless change run with the baseline's seeds: matmul noise of 10 unit roundoff
+# (configs/harmless/noise_10ulp.yml); every threshold is at its minimum.
+# Do not edit after looking at a candidate's results.
+source: harmless-rescore-high
+created: '2026-12-01'
+factor: 2.0
+candidates:
+- noise_10ulp
+predict_args: []
+note: ratio_threshold and success_margin = factor x the largest shift caused by the
+  listed harmless changes (same seeds as the baseline), with minimums. equivalence_margin
+  = the largest change in the primary metric that counts as no change; fixed in advance,
+  not derived from data. Do not edit after looking at a candidate's results.
+categories:
+  interface_antibody_antigen:
+    observed_ratio: 0.0
+    ratio_threshold: 0.25
+    equivalence_margin: 0.05
+    observed_success_change: 0.0
+    success_margin: 0.05
+  interface_protein_dna:
+    observed_ratio: 0.0
+    ratio_threshold: 0.25
+    equivalence_margin: 0.05
+    observed_success_change: 0.0
+    success_margin: 0.05
+  interface_protein_ligand:
+    observed_ratio: 0.0
+    ratio_threshold: 0.25
+    equivalence_margin: 0.05
+    observed_success_change: 0.0
+    success_margin: 0.05
+  interface_protein_peptide:
+    observed_ratio: 0.0
+    ratio_threshold: 0.25
+    equivalence_margin: 0.05
+    observed_success_change: 0.0
+    success_margin: 0.05
+  interface_protein_protein:
+    observed_ratio: 0.0055
+    ratio_threshold: 0.25
+    equivalence_margin: 0.05
+    observed_success_change: 0.0
+    success_margin: 0.05
+  interface_protein_rna:
+    observed_ratio: 0.0
+    ratio_threshold: 0.25
+    equivalence_margin: 0.05
+    observed_success_change: 0.0
+    success_margin: 0.05
+  monomer_dna:
+    observed_ratio: 0.0001
+    ratio_threshold: 0.25
+    equivalence_margin: 0.02
+  monomer_protein:
+    observed_ratio: 0.0001
+    ratio_threshold: 0.25
+    equivalence_margin: 0.02
+  monomer_rna:
+    observed_ratio: 0.0003
+    ratio_threshold: 0.25
+    equivalence_margin: 0.02

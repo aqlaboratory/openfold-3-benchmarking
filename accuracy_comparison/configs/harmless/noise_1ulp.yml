@@ -1,0 +1,7 @@
+# Harmless change for calibration: rounding-level noise of 1 unit roundoff on every matrix
+# product PyTorch runs (see matmul_noise/matmul_noise.py). Use the baseline's git_ref.
+name: noise_1ulp
+git_ref: main
+matmul_noise:
+  ulp: 1
+  seed: 0

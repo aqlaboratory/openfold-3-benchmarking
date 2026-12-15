@@ -1,0 +1,78 @@
+# FoldBench categories: how each is scored and judged.
+#
+# scorer:             ost_protein_protein (run_ost.py protein_protein mode), ost_protein_ligand
+#                     (run_ost.py protein_ligand mode) or dockq_nucleic (foldbench_dockq/run_DockQ.py)
+# primary:            the metric the verdict is based on; extra: other metrics reported
+# equivalence_margin: the largest change in the primary metric's mean that counts as no change
+# success:            success-rate rules (a drop beyond success_margin fails the category)
+# Defaults apply to every category that does not set the key. A calibration file
+# (`calibrate`) overrides ratio_threshold, success_margin and equivalence_margin per category.
+#
+# Antibody-antigen uses OST DockQ (ost_protein_protein) rather than evaluate_abag.py: the
+# latter needs ground truth preprocessed to the prediction's atom layout, while bundles ship
+# raw PDB assemblies. Interface metrics are restricted to the interfaces listed per target in
+# the prediction manifest.
+version: 1
+
+defaults:
+  ratio_threshold: 0.25
+  success_margin: 0.05
+  min_targets: 10
+
+dockq_success: &dockq_success
+  - {label: "DockQ >= 0.23 (acceptable)", metric: dockq, op: ">=", cutoff: 0.23}
+  - {label: "DockQ >= 0.49 (medium)", metric: dockq, op: ">=", cutoff: 0.49}
+
+categories:
+  monomer_protein:
+    scorer: ost_protein_protein
+    primary: lddt_score
+    extra: [tm_score]
+    equivalence_margin: 0.02
+  monomer_dna:
+    scorer: ost_protein_protein
+    primary: lddt_score
+    extra: [tm_score]
+    equivalence_margin: 0.02
+  monomer_rna:
+    scorer: ost_protein_protein
+    primary: lddt_score
+    extra: [tm_score]
+    equivalence_margin: 0.02
+  interface_protein_protein:
+    scorer: ost_protein_protein
+    primary: dockq
+    extra: [lddt_score, tm_score]
+    equivalence_margin: 0.05
+    success: *dockq_success
+  interface_protein_peptide:
+    scorer: ost_protein_protein
+    primary: dockq
+    extra: [lddt_score, tm_score]
+    equivalence_margin: 0.05
+    success: *dockq_success
+  interface_antibody_antigen:
+    scorer: ost_protein_protein
+    primary: dockq
+    extra: []
+    equivalence_margin: 0.05
+    success: *dockq_success
+  interface_protein_ligand:
+    scorer: ost_protein_ligand
+    primary: lddt_pli
+    extra: [rmsd]
+    equivalence_margin: 0.05
+    success:
+      - {label: "ligand RMSD < 2 A", metric: rmsd, op: "<", cutoff: 2.0}
+  interface_protein_dna:
+    scorer: dockq_nucleic
+    primary: dockq
+    extra: []
+    equivalence_margin: 0.05
+    success: *dockq_success
+  interface_protein_rna:
+    scorer: dockq_nucleic
+    primary: dockq
+    extra: []
+    equivalence_margin: 0.05
+    success: *dockq_success

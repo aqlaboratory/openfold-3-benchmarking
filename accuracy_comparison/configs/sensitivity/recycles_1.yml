@@ -1,0 +1,9 @@
+# Sensitivity testing (expected to reduce accuracy): 1 trunk recycle instead of 3.
+name: recycles_1
+git_ref: 24a78713a4d94effdbad300df3abba8db3cd09f2
+runner_overrides:
+  model_update:
+    custom:
+      architecture:
+        shared:
+          num_recycles: 1

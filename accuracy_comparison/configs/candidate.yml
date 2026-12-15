@@ -1,0 +1,7 @@
+# Candidate: the code with your change. Set git_ref to your branch or commit,
+# or pythonpath to an existing (even uncommitted) local checkout -- git is not
+# required. If the change needs new dependencies or compiled extensions, also
+# set conda_env to an environment built from that branch.
+name: candidate
+git_ref: REPLACE_WITH_YOUR_BRANCH
+# pythonpath: /path/to/your/local/openfold3/checkout   # alternative to git_ref

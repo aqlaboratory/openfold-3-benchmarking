@@ -1,0 +1,16 @@
+# Harmless change for calibration: a fixed chunk size of 16 instead of the tuned
+# one (the predict preset tunes up to 1024, which leaves small and medium inputs
+# unchunked). Same arithmetic, different GEMM shapes, so a different accumulation
+# order. On MI355X (gfx950) this changes outputs at the rounding level; on gfx1151
+# it was bitwise identical to the baseline, so check that it changes anything on
+# other GPUs before using it there. Use the baseline's git_ref.
+name: chunk16
+git_ref: main
+runner_overrides:
+  model_update:
+    custom:
+      settings:
+        memory:
+          eval:
+            chunk_size: 16
+            tune_chunk_size: false

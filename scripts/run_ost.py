@@ -31,6 +31,9 @@ import yaml
 from pydantic import BaseModel
 from tqdm import tqdm
 
+# Runs `ost compare-structures` without its rounding of scores to 3 decimals.
+COMPARE_STRUCTURES_UNROUNDED = Path(__file__).resolve().parent / "ost_compare_structures_unrounded.py"
+
 
 def _sleep_random(max_delay=0.5):
     """Sleep for a random amount of time up to max_delay seconds."""
@@ -269,7 +272,7 @@ def ost_compare_protein_protein_complex(
     # Construct OST command
     cmd = [
         ost_binary,
-        "compare-structures",
+        str(COMPARE_STRUCTURES_UNROUNDED),
         "-m",
         str(pred_path),
         "-r",

@@ -1,0 +1,8 @@
+# Dose-response probe (not a calibration candidate unless it stays at the threshold minimums):
+# noise of 10000 unit roundoff on every matrix product PyTorch runs (see matmul_noise/matmul_noise.py).
+# Use the baseline's git_ref.
+name: noise_10000ulp
+git_ref: main
+matmul_noise:
+  ulp: 10000
+  seed: 0

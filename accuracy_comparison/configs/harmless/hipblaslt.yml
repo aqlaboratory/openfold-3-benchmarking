@@ -1,0 +1,10 @@
+# Harmless change for calibration (AMD): fp32 GEMMs through hipBLASLt instead of
+# rocBLAS. run_openfold forces torch's rocBLAS backend on ROCm; with this variable
+# rocBLAS dispatches GEMMs to hipBLASLt. The GEMMs stay at full fp32 precision
+# even when torch's matmul precision is "high" (measured on gfx950 and gfx1151),
+# unlike torch's own hipBLASLt backend, which uses a reduced-precision mode
+# under "high". Use the baseline's git_ref.
+name: hipblaslt
+git_ref: main
+env:
+  ROCBLAS_USE_HIPBLASLT: "1"
